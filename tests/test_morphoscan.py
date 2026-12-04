@@ -308,7 +308,11 @@ async def test_diagnostics_keep_profile_frames_private(hass: HomeAssistant, adv_
     assert "hex" not in ble["writes"][0]  # the B2 carries height, weight and the profile byte
     assert ble["morphoscan"]["record"]["body_fat"] == 23.7
     assert "height_cm" not in ble["morphoscan"]["profile_sent"]
-    assert "29" not in str(diag["profiles"])
+    # Check the exported values, not str(): subentry ids are random ULIDs and can contain "29" by chance.
+    profiles = list(diag["profiles"].values())
+    assert profiles
+    assert all("scale_profile_byte" not in profile for profile in profiles)
+    assert all("29" not in profile.values() for profile in profiles)
 
 
 @pytest.mark.parametrize("byte", ["zz", "123", "g1"])
